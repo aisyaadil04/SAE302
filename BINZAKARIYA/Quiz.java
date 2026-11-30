@@ -43,13 +43,20 @@ public class Quiz {
     public void importQR(String urlDuSite) {
         try {
             // 1. Création de l'URL (Page 18 du cours)
-            URL u = new URL(urlDuSite);
+            URL u;
+            try{
+                u = new URL(urlDuSite);
+            } catch (MalformedURLException e) {
+                e.printStackTrace();
+                u = null;
+            }
 
             // 2. Ouverture de la connexion (Page 17 du cours)
-            URLConnection c = u.openConnection();
-            c.setConnectTimeout(60000); // Temps max pour se connecter
-            c.setReadTimeout(60000);    // Temps max pour lire
-
+            try {
+                URLConnection c = u.openConnection();
+                c.setConnectTimeout(60000); // Temps max pour se connecter
+                c.setReadTimeout(60000);    // Temps max pour lire
+            }
             // 3. Lecture du flux (Page 16 du cours)
             BufferedReader in = new BufferedReader(
                 new InputStreamReader(c.getInputStream(), "UTF-8")
