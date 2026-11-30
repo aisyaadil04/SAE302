@@ -14,9 +14,18 @@ public class Quiz {
         this.questions = new ArrayList<>;
     }
 
-    public void ajouterQ(Question q);
-    public void supprimerQ(Question q);
-    public void afficher();
+    public void ajouterQ(Question q){
+        this.questions.add(q);
+        //A remplacer par la méthode BDD
+    };
+    public void supprimerQ(Question q){
+        this.questions.remove(q);
+        //A remplacer par la méthode BDD
+    };
+    
+    public void afficher(){
+        System.out.println("Quiz:" + " " + this.titre + " " + "Questions:" + " " + this.questions); 
+    };
     public void lancer();
   
     public String getTitre(){
