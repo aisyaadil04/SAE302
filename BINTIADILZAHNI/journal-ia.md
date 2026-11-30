@@ -52,3 +52,12 @@
   
   > En résumé, votre modélisation relationnelle est solide, propre et prête à être implémentée pour votre projet !
 - **Ce que j'en ai fait :** Modifier le type du champ `sujetId` de `INT NULL` à `INT NOT NULL`
+
+
+## 2026-11-30 - Créer des questions pour le site web
+
+- **LLM utilisé :**  Claude
+- **Objectif :** Créez des questions de base destinées à être utilisées sur le site web pour chaque niveau et chaque matière.
+- **Prompt :**
+  > Can you help write 2 questions per level per subject for my quiz? All questions are qcm for now.
+- **Réponse du LLM :** 
