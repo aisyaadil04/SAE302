@@ -15,7 +15,7 @@ public class Quiz {
     }
 
     public void ajouterQ(Question q);
-    public void supprimer(Question q);
+    public void supprimerQ(Question q);
     public void afficher();
     public void lancer();
   
