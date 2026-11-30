@@ -22,10 +22,6 @@ The application currently uses local demonstration questions. MariaDB integratio
 
 - JavaFX dashboard
 - Local quiz flow with answer feedback and score
-- French user interface
-- `PRODUCT.md` product context
-- `DESIGN.md` visual design system
-- `presentation.pdf` official SAÉ 3.02 requirements
 
 ## Linux notes
 
