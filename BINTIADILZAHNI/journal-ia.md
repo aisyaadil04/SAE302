@@ -62,3 +62,12 @@
   > Can you help write 2 questions per level per subject for my quiz? All questions are qcm for now.
 - **Réponse du LLM :** cf. questions_initiales.md
 - **Ce que j'en ai fait :** Ajouter des questions dans un fichier Markdown
+
+## 2026-11-30 - Créer des commandes pour ajouter des questions dans le BDD
+
+- **LLM utilisé :**  Claude
+- **Objectif :** Créez des commandes pour ajouter des questions de base destinées à être utilisées sur le site web dans le BDD.
+- **Prompt :**
+  > Can you help give me the commands to add these questions into bdd of vm
+- **Réponse du LLM :** cf. questions_bdd.sql
+- **Ce que j'en ai fait :** Ajouter des commandes dans un fichier sql
