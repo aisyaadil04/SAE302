@@ -1,5 +1,7 @@
 # Questions initiales – SAÉ 302
 
+#### Ce document contient une liste de questions de base. Des questions supplémentaires peuvent être ajoutées depuis l'interface JavaFX destinée à l'administrateur (il est également possible d'y supprimer ou de modifier des questions).
+
 Format : type de question `QCM` · 4 niveaux (1 facile, 2 moyen, 3 difficile, 4 expert) · 2 questions par niveau et par sujet · réponses de type `texte`, une seule valide (✅).
 Les adresses et noms de sites cités dans les questions sont fictifs.
 
