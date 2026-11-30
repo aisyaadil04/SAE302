@@ -1,4 +1,4 @@
-# CyberQuest JavaFX
+# JavaFX
 
 JavaFX desktop application for the SAÉ 3.02 project.
 
