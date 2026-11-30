@@ -1,0 +1,16 @@
+/* Intentionally minimal: the first interface pass uses native JavaFX controls. */
+.root-pane {
+    -fx-font-family: "Segoe UI", "Arial";
+}
+
+.answer-button {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.answer-correct {
+    -fx-background-color: #c8e6c9;
+}
+
+.answer-wrong {
+    -fx-background-color: #ffcdd2;
+}
