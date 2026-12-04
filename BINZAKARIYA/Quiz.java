@@ -4,6 +4,8 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.MalformedURLException;
 import java.util.ArrayList;
+import java.util.Scanner;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -20,20 +22,82 @@ public class Quiz {
 
     public void ajouterQ(Question q){
         this.questions.add(q);
-        this.bdd.ajouterQ(q);
-    }
+        // Si tu n'as pas cette ligne "if", ajoute-la :
+       if (this.bdd != null) { 
+            this.bdd.ajouterQ(q);
+        }
+}
     
     public void supprimerQ(Question q){
         this.questions.remove(q);
-        this.bdd.supprimerQ(q);
+        // Si tu n'as pas cette ligne "if", ajoute-la :
+        if (this.bdd != null) {
+            this.bdd.supprimerQ(q);
+        }
     }
     
     public void afficher(){
         System.out.println("Quiz: " + this.titre + " | Questions: " + this.questions); 
     }
     
+    // =========================================================
+    // NOUVEAU : La méthode pour vérifier une réponse
+    // =========================================================
+    public boolean verifierReponse(Question q, Reponse reponseChoisie) {
+        // On vérifie simplement si la réponse choisie a l'attribut "valide" à true
+        if (reponseChoisie != null) {
+            return reponseChoisie.isValide();
+        }
+        return false;
+    }
+
+
     public void lancer() {
-        // À implémenter plus tard
+        if (this.questions.isEmpty()) {
+            System.out.println("Le quiz est vide !");
+            return;
+        }
+
+        Scanner scanner = new Scanner(System.in);
+        int score = 0;
+
+        System.out.println("\n--- DÉBUT DU QUIZ : " + this.titre + " ---");
+
+        for (int i = 0; i < this.questions.size(); i++) {
+            Question q = this.questions.get(i);
+            
+            // 1. Afficher la question et ses réponses
+            System.out.println("\nQuestion " + (i + 1) + " : " + q.getEnonce());
+            ArrayList<Reponse> reponses = q.getReponses();
+            
+            for (int j = 0; j < reponses.size(); j++) {
+                System.out.println("  " + (j + 1) + ". " + reponses.get(j).getContenu());
+            }
+
+            // 2. Demander à l'utilisateur de choisir
+            System.out.print("Votre choix (numéro) : ");
+            int choix = scanner.nextInt() - 1; // -1 car les listes commencent à 0
+
+            // 3. Vérifier si le choix est valide et si c'est la bonne réponse
+            if (choix >= 0 && choix < reponses.size()) {
+                Reponse reponseChoisie = reponses.get(choix);
+                
+                if (verifierReponse(q, reponseChoisie)) {
+                    System.out.println("✅ Bonne réponse !");
+                    score++;
+                } else {
+                    System.out.println("❌ Mauvaise réponse.");
+                }
+            } else {
+                System.out.println("Choix invalide, question passée.");
+            }
+        }
+
+        // 4. Afficher le score final
+        System.out.println("\n--- FIN DU QUIZ ---");
+        System.out.println("Votre score : " + score + " / " + this.questions.size());
+        
+        scanner.close();
     }
   
     public String getTitre(){
