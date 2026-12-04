@@ -77,12 +77,13 @@
 |----------|------|-------------|
 | `titre` | `String` | Titre du quiz |
 | `questions` | `ArrayList<Question>` | Liste des questions |
+| `bdd` | `BDD` | Base de données |
 
 ### Constructeur
 
 | Signature | Description |
 |-----------|-------------|
-| `public Quiz(String titre)` | Crée un quiz |
+| `public Quiz(String titre, BDD bdd)` | Crée un quiz |
 
 ### Méthodes
 
