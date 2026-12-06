@@ -3,9 +3,9 @@ import java.sql.*;
 import java.util.ArrayList;
 
 public class BDD {
-    private String url = "jdbc:mariadb://localhost:3306/quiz";
-    private String utilisateur = "quizz_user";
-    private String motDePasse = "MDP";
+    private String url = System.getenv("CYBERQUEST_DB_URL");
+    private String utilisateur = System.getenv("CYBERQUEST_DB_USER");
+    private String motDePasse = System.getenv("CYBERQUEST_DB_PASSWORD");
     private Connection conn;
   
     public Connection getConnection() throws SQLException {

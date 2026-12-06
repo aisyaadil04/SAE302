@@ -48,10 +48,16 @@ public class DashboardController {
     private int score;
     private boolean answered;
 
-    public void setQuiz(Quiz quiz) {
-        this.monQuiz = quiz;
-        rafraichirListeQuestions();
+   public void setQuiz(Quiz quiz) {
+       this.monQuiz = quiz;
+
+    // Load existing questions from MariaDB
+       monQuiz.chargerDepuisBDD();
+
+    // Update the question list in the interface
+       rafraichirListeQuestions();
     }
+
 
     @FXML private void goHome() {
         showOnly(dashboardView);
@@ -151,10 +157,12 @@ public class DashboardController {
         clearQuestionForm();
     }
 
-// AJOUT : importer question
-    @FXML
+// Import questions from a website
+@FXML
 private void importerQuestions() {
-    javafx.scene.control.TextInputDialog dialog = new javafx.scene.control.TextInputDialog("http://");
+    javafx.scene.control.TextInputDialog dialog =
+        new javafx.scene.control.TextInputDialog("http://");
+
     dialog.setTitle("Importer un quiz");
     dialog.setHeaderText("Entrez l'adresse du site à importer");
     dialog.setContentText("URL (ex: http://ip/export) :");
@@ -163,18 +171,25 @@ private void importerQuestions() {
 
     if (result.isPresent() && !result.get().isEmpty()) {
         String url = result.get();
-        
-        // 1. On lance l'import
-        monQuiz.importQR(url);
 
-        // 2. IMPORTANT : On demande au Quiz de recharger sa liste depuis la BDD
-        // (Comme ça, il récupère les id et les réponses correctement)
+        // Import questions from JSON
+        boolean importReussi = monQuiz.importQR(url);
+
+        // Reload questions and answers from MariaDB
         monQuiz.chargerDepuisBDD();
-
-        // 3. On rafraîchit la ListView avec la liste à jour
         rafraichirListeQuestions();
-        
-        administrationMessage.setText("Importation terminée. " + monQuiz.getQuestions().size() + " questions au total.");
+
+        // Display the result of JSON processing
+        if (importReussi) {
+            administrationMessage.setText(
+                "Lecture JSON terminée. " + monQuiz.getQuestions().size()
+                + " questions actuellement en BDD."
+            );
+        } else {
+            administrationMessage.setText(
+                "Erreur lors de l'import. Vérifiez le terminal."
+            );
+        }
     }
 }
 
