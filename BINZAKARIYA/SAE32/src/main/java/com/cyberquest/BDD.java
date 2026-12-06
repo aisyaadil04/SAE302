@@ -241,4 +241,38 @@ public class BDD {
             System.out.println(e.getMessage());
         }
     }
+	    // ==========================================
+    // MÉTHODES DE MODIFICATION (SET)
+    // ==========================================
+
+    /* Modifie le type de la question. */
+    public void setTypeQ(int id, String type) {
+        modifierTexte("UPDATE question SET typeQuestion = ? WHERE idQuestion = ?", type, id);
+    }
+  
+    /* Modifie l'énoncé de la question. */
+    public void setEnonceQ(int id, String enonce) {
+        modifierTexte("UPDATE question SET enonce = ? WHERE idQuestion = ?", enonce, id);
+    }
+  
+    /* Modifie le type de la réponse. */
+    public void setTypeR(int id, String type) {
+        modifierTexte("UPDATE reponse SET typeReponse = ? WHERE idReponse = ?", type, id);
+    }
+  
+    /* Modifie le contenu de la réponse. */
+    public void setContenuR(int id, String contenu) {
+        modifierTexte("UPDATE reponse SET contenu = ? WHERE idReponse = ?", contenu, id);
+    }
+
+    /* Méthode interne pour exécuter un UPDATE simple */
+    private void modifierTexte(String sql, String valeur, int id) {
+        try (PreparedStatement prepState = getConnection().prepareStatement(sql)) {
+            prepState.setString(1, valeur);
+            prepState.setInt(2, id);
+            prepState.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
 }

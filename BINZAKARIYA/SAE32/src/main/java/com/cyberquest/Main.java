@@ -12,7 +12,7 @@ public class Main extends Application {
         // 1. Initialiser la BDD et le Quiz
         BDD bdd = new BDD();
         Quiz monQuiz = new Quiz("CyberQuest", bdd);
-        
+        monQuiz.chargerDepuisBDD();
         // 2. Charger le FXML
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/cyberquest/dashboard.fxml"));
         Parent root = loader.load();
