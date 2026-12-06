@@ -1,0 +1,21 @@
+{
+  "quiz": [
+    {
+      "type": "QCM",
+      "enonce": "Quel est le mot de passe le plus sécurisé ?",
+      "reponses": [
+        { "type": "QCM", "contenu": "123456", "valide": false },
+        { "type": "QCM", "contenu": "Azerty", "valide": false },
+        { "type": "QCM", "contenu": "P@ssw0rd!2024_Complexe", "valide": true }
+      ]
+    },
+    {
+      "type": "VF",
+      "enonce": "Le phishing est une attaque par courriel.",
+      "reponses": [
+        { "type": "VF", "contenu": "Vrai", "valide": true },
+        { "type": "VF", "contenu": "Faux", "valide": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.cyberquest.DashboardController" styleClass="root-pane">
+    <top>
+        <ToolBar>
+            <Label text="CyberQuest" />
+            <Separator orientation="VERTICAL" />
+            <Button text="Accueil" onAction="#goHome" />
+            <Button text="Administration" onAction="#showAdministration" />
+        </ToolBar>
+    </top>
+
+    <center>
+        <StackPane>
+            <VBox fx:id="dashboardView" alignment="TOP_CENTER" spacing="16" maxWidth="700">
+                <Label text="Parcours de cybersécurité" />
+                <Label text="Apprenez les bons réflexes grâce à des quiz." wrapText="true" />
+                <Button text="Commencer un quiz" onAction="#startQuiz" />
+                <Separator />
+                <Label text="Thèmes" />
+                <VBox spacing="6">
+                    <Label text="1. Architecture d'Internet" />
+                    <Label text="2. Cyberattaques" />
+                    <Label text="3. Mots de passe" />
+                    <Label text="4. Sécurité du matériel" />
+                    <Label text="5. Sécurité en ligne" />
+                    <Label text="6. Sécurité des données" />
+                    <Label text="7. Courrier électronique" />
+                </VBox>
+                <Button text="Gérer les questions" onAction="#showAdministration" />
+            </VBox>
+
+            <VBox fx:id="quizView" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="700">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Button text="Retour" onAction="#goHome" />
+                    <Label fx:id="quizProgress" text="QUESTION 1 / 3" />
+                </HBox>
+                <Separator />
+                <Label fx:id="quizQuestion" wrapText="true" />
+                <Button fx:id="answerA" maxWidth="Infinity" onAction="#chooseA" />
+                <Button fx:id="answerB" maxWidth="Infinity" onAction="#chooseB" />
+                <Button fx:id="answerC" maxWidth="Infinity" onAction="#chooseC" />
+                <Button fx:id="answerD" maxWidth="Infinity" onAction="#chooseD" />
+                <Label fx:id="quizFeedback" wrapText="true" />
+                <Button fx:id="nextButton" text="Continuer" visible="false" managed="false" onAction="#nextQuestion" />
+            </VBox>
+
+            <VBox fx:id="loginView" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="420">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Button text="Retour" onAction="#goHome" />
+                    <Label text="Administration" />
+                </HBox>
+                <Separator />
+                <Label text="Connexion administrateur" />
+                <Label text="Prototype : identifiants temporaires admin / admin" wrapText="true" />
+                <TextField fx:id="loginUsername" promptText="Nom d'utilisateur" />
+                <PasswordField fx:id="loginPassword" promptText="Mot de passe" onAction="#login" />
+                <Button text="Se connecter" onAction="#login" />
+                <Label fx:id="loginMessage" wrapText="true" />
+            </VBox>
+
+            <VBox fx:id="administrationView" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="800">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Button text="Accueil" onAction="#goHome" />
+                    <Label text="Gestion des questions" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button text="Déconnexion" onAction="#logoutAdministration" />
+                </HBox>
+                <Separator />
+
+		<!-- AJOUTE POUR IMPORTER -->
+		<HBox spacing="10">
+   			 <Button text="Importer depuis un site" onAction="#importerQuestions" />
+		</HBox>
+		<!-- HABIS -->
+
+                <SplitPane dividerPositions="0.38" VBox.vgrow="ALWAYS">
+                    <VBox spacing="8" minWidth="220">
+                        <Label text="Questions locales" />
+                        <ListView fx:id="questionList" onMouseClicked="#selectQuestion" VBox.vgrow="ALWAYS" />
+                        <Button text="Nouvelle question" onAction="#newQuestion" />
+                        <Button text="Supprimer" onAction="#deleteQuestion" />
+                    </VBox>
+                    <VBox spacing="8" style="-fx-padding: 0 0 0 12;">
+                        <Label text="Question" />
+                        <TextField fx:id="questionTitle" promptText="Énoncé de la question" />
+                        <Label text="Réponses (une par ligne)" />
+                        <TextArea fx:id="questionAnswers" promptText="Réponse 1&#10;Réponse 2&#10;Réponse 3&#10;Réponse 4" prefRowCount="6" wrapText="true" />
+                        <TextField fx:id="questionCorrectAnswer" promptText="Réponse correcte exacte" />
+                        <Button text="Enregistrer" onAction="#saveQuestion" />
+			<Button text="Supprimer la réponse sélectionnée" onAction="#supprimerReponseSelectionnee" />
+                        <Label fx:id="administrationMessage" wrapText="true" />
+                    </VBox>
+                </SplitPane>
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>
