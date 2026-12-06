@@ -363,4 +363,50 @@ private void supprimerReponseSelectionnee() {
             candidate.setManaged(active);
         }
     }
+	@FXML
+private void modifierQuestion() {
+    // 1. Vérifier qu'une question est sélectionnée
+    int selected = questionList.getSelectionModel().getSelectedIndex();
+    if (selected < 0) {
+        administrationMessage.setText("Sélectionnez une question à modifier.");
+        return;
+    }
+
+    // 2. Récupérer la question
+    Question q = monQuiz.getQuestions().get(selected);
+
+    // 3. Récupérer les nouvelles valeurs
+    String nouvelEnonce = questionTitle.getText().trim();
+    String nouvellesReponses = questionAnswers.getText().trim();
+    String nouvelleCorrecte = questionCorrectAnswer.getText().trim();
+
+    if (nouvelEnonce.isEmpty() || nouvellesReponses.isEmpty() || nouvelleCorrecte.isEmpty()) {
+        administrationMessage.setText("Veuillez remplir tous les champs.");
+        return;
+    }
+
+    // 4. Mettre à jour l'énoncé dans la BDD
+    monQuiz.getBdd().setEnonceQ(q.getId(), nouvelEnonce);
+
+    // 5. Mettre à jour les réponses (supprimer les anciennes, ajouter les nouvelles)
+    // On supprime d'abord les anciennes réponses de cette question
+    for (Reponse r : q.getReponses()) {
+        monQuiz.getBdd().supprimerR(r);
+    }
+
+    // On ajoute les nouvelles réponses
+    String[] lignes = nouvellesReponses.split("\n");
+    for (String ligne : lignes) {
+        if (!ligne.trim().isEmpty()) {
+            boolean estValide = ligne.trim().equals(nouvelleCorrecte);
+            Reponse nouvelleRep = new Reponse("QCM", ligne.trim(), estValide);
+            monQuiz.getBdd().ajouterR(nouvelleRep, q.getId());
+        }
+    }
+
+    // 6. Recharger et rafraîchir
+    monQuiz.chargerDepuisBDD();
+    rafraichirListeQuestions();
+    administrationMessage.setText("Question modifiée avec succès !");
+}
 }
