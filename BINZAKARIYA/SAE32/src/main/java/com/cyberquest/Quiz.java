@@ -106,7 +106,7 @@ public class Quiz {
     // =========================================================
     // LA METHODE IMPORT QR EST DE RETOUR !
     // =========================================================
-    public void importQR(String urlDuSite) {
+    public boolean importQR(String urlDuSite) {
         try {
             // 1. Création de l'URL (Cours Page 18)
             URL u = new URL(urlDuSite);
@@ -161,10 +161,14 @@ public class Quiz {
                 this.ajouterQ(q);
             }
 
-            System.out.println("Importation réussie : " + tableauQuestions.length() + " questions ajoutées.");
+    System.out.println("Traitement JSON terminé : " + tableauQuestions.length() + " questions lues.");
+return true;
 
-        } catch (Exception e) {
-            System.out.println("Erreur lors de l'import : " + e.getMessage());
-        }
-    }
+} catch (Exception e) {
+    System.out.println("Erreur lors de l'import : " + e.getMessage());
+    return false;
+}
+
+}
+
 }

@@ -90,6 +90,7 @@
                         <TextArea fx:id="questionAnswers" promptText="Réponse 1&#10;Réponse 2&#10;Réponse 3&#10;Réponse 4" prefRowCount="6" wrapText="true" />
                         <TextField fx:id="questionCorrectAnswer" promptText="Réponse correcte exacte" />
                         <Button text="Enregistrer" onAction="#saveQuestion" />
+			<Button text="Modifier" onAction="#modifierQuestion" />
 			<Button text="Supprimer la réponse sélectionnée" onAction="#supprimerReponseSelectionnee" />
                         <Label fx:id="administrationMessage" wrapText="true" />
                     </VBox>

@@ -49,6 +49,73 @@ const demo = () => ({
 });
 const state = Object.assign({ world: 2, topic: 0, examKind: 'reel', page: 'map' }, demo());
 
+/* ---------- Chargement des questions depuis MariaDB ---------- */
+async function chargerQuestionsBDD() {
+  const response = await fetch('/api/questions.php', {
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Erreur HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (!Array.isArray(data.questions) || data.questions.length !== 280) {
+    throw new Error('La banque de questions est incomplète.');
+  }
+
+  const nouveauxTopics = topics.map((monde) =>
+    monde.map(() => [])
+  );
+
+  for (const question of data.questions) {
+    const monde = question.monde - 1;
+    const sujet = question.sujet - 1;
+
+    if (
+      !nouveauxTopics[monde]?.[sujet] ||
+      !Number.isInteger(question.niveau) ||
+      question.niveau < 1 ||
+      question.niveau > 4 ||
+      !Array.isArray(question.answers) ||
+      question.answers.length !== 4 ||
+      !Number.isInteger(question.correct) ||
+      question.correct < 0 ||
+      question.correct >= 4
+    ) {
+      throw new Error('Une question contient des données invalides.');
+    }
+
+    nouveauxTopics[monde][sujet].push({
+      id: question.id,
+      niveau: question.niveau,
+      enonce: question.enonce,
+      answers: question.answers,
+      correct: question.correct,
+      explanation: question.explanation,
+    });
+  }
+
+  // Verify every subject before replacing demonstration data
+  topics.forEach((monde, m) => {
+    monde.forEach((sujet, s) => {
+      if (nouveauxTopics[m][s].length !== 8) {
+        throw new Error('Nombre de questions incorrect pour un sujet.');
+      }
+    });
+  });
+
+  // Preserve the existing worlds, subjects and icons
+  topics.forEach((monde, m) => {
+    monde.forEach((sujet, s) => {
+      sujet.questions = nouveauxTopics[m][s];
+    });
+  });
+
+  console.log('280 questions chargées depuis MariaDB.');
+}
+
 /* ---------- Règles de déblocage ---------- */
 const sujetDone = (w, t) => state.learn[w][t] >= 4;
 const sujetOpen = (w, t) => t === 0 || sujetDone(w, t - 1);
@@ -130,10 +197,19 @@ let quiz = null;
 function questionsForLevel(worldIndex, topicIndex, levelIndex) {
   const worldTopics = topics[worldIndex];
   const questions = [];
+  const niveau = levelIndex + 1;
+
+  // Select questions from the requested difficulty only
   for (let offset = 0; offset < worldTopics.length; offset++) {
     const index = (topicIndex + offset) % worldTopics.length;
-    questions.push(...worldTopics[index].questions);
+
+    const questionsNiveau = worldTopics[index].questions.filter(
+      (question) => question.niveau === niveau
+    );
+
+    questions.push(...questionsNiveau);
   }
+
   return questions.slice(0, LEVELS[levelIndex].questionCount);
 }
 function startQuiz(kind = 'quiz', topicIndex = state.topic, levelIndex = 0) {
@@ -327,5 +403,20 @@ window.addEventListener('hashchange', () => {
   scrollTo(0, 0);
   $('#main').focus({ preventScroll: true });
 });
-readRoute();
-render();
+// Start the website only after loading real questions
+async function initialiserApplication() {
+  try {
+    await chargerQuestionsBDD();
+
+    readRoute();
+    render();
+
+  } catch (error) {
+    console.error('Erreur de chargement des questions :', error);
+
+    document.querySelector('#app').textContent =
+      'Impossible de charger les questions. Veuillez réessayer plus tard.';
+  }
+}
+
+initialiserApplication();
