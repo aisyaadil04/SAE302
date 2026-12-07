@@ -14,40 +14,36 @@
 
     <center>
         <StackPane>
-            <VBox fx:id="dashboardView" alignment="TOP_CENTER" spacing="16" maxWidth="700">
-                <Label text="Parcours de cybersécurité" />
+            <VBox fx:id="dashboardView" styleClass="screen" alignment="TOP_CENTER" spacing="16" maxWidth="700">
+                <Label text="Parcours de cybersécurité" styleClass="screen-title" />
                 <Label text="Apprenez les bons réflexes grâce à des quiz." wrapText="true" />
-                <Button text="Commencer un quiz" onAction="#startQuiz" />
+                <Label text="Thème du quiz" labelFor="${quizTheme}" />
+                <ComboBox fx:id="quizTheme" prefWidth="280" disable="true" />
+                <Button fx:id="startButton" text="Commencer un quiz" onAction="#startQuiz" disable="true" />
+                <Label fx:id="databaseMessage" wrapText="true" />
                 <Separator />
-                <Label text="Thèmes" />
-                <VBox spacing="6">
-                    <Label text="1. Architecture d'Internet" />
-                    <Label text="2. Cyberattaques" />
-                    <Label text="3. Mots de passe" />
-                    <Label text="4. Sécurité du matériel" />
-                    <Label text="5. Sécurité en ligne" />
-                    <Label text="6. Sécurité des données" />
-                    <Label text="7. Courrier électronique" />
-                </VBox>
-                <Button text="Gérer les questions" onAction="#showAdministration" />
+                <HBox alignment="CENTER" spacing="8">
+                    <Button text="Gérer les questions" onAction="#showAdministration" />
+                    <Button fx:id="refreshButton" text="Recharger la banque" onAction="#reloadBank" />
+                </HBox>
             </VBox>
 
-            <VBox fx:id="quizView" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="700">
+            <VBox fx:id="quizView" styleClass="screen" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="700">
                 <HBox spacing="12" alignment="CENTER_LEFT">
                     <Button text="Retour" onAction="#goHome" />
-                    <Label fx:id="quizProgress" text="QUESTION 1 / 3" />
+                    <Label fx:id="quizProgress" wrapText="true" />
                 </HBox>
                 <Separator />
                 <Label fx:id="quizQuestion" wrapText="true" />
-                <Button fx:id="answerA" maxWidth="Infinity" onAction="#chooseA" />
-                <Button fx:id="answerB" maxWidth="Infinity" onAction="#chooseB" />
-                <Button fx:id="answerC" maxWidth="Infinity" onAction="#chooseC" />
-                <Button fx:id="answerD" maxWidth="Infinity" onAction="#chooseD" />
+                <Button fx:id="answerA" styleClass="answer-button" maxWidth="Infinity" wrapText="true" onAction="#chooseA" />
+                <Button fx:id="answerB" styleClass="answer-button" maxWidth="Infinity" wrapText="true" onAction="#chooseB" />
+                <Button fx:id="answerC" styleClass="answer-button" maxWidth="Infinity" wrapText="true" onAction="#chooseC" />
+                <Button fx:id="answerD" styleClass="answer-button" maxWidth="Infinity" wrapText="true" onAction="#chooseD" />
                 <Label fx:id="quizFeedback" wrapText="true" />
                 <Button fx:id="nextButton" text="Continuer" visible="false" managed="false" onAction="#nextQuestion" />
             </VBox>
 
-            <VBox fx:id="loginView" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="420">
+            <VBox fx:id="loginView" styleClass="screen" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="420">
                 <HBox spacing="12" alignment="CENTER_LEFT">
                     <Button text="Retour" onAction="#goHome" />
                     <Label text="Administration" />
@@ -61,7 +57,7 @@
                 <Label fx:id="loginMessage" wrapText="true" />
             </VBox>
 
-            <VBox fx:id="administrationView" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="800">
+            <VBox fx:id="administrationView" styleClass="screen" visible="false" managed="false" alignment="TOP_LEFT" spacing="12" maxWidth="800">
                 <HBox spacing="12" alignment="CENTER_LEFT">
                     <Button text="Accueil" onAction="#goHome" />
                     <Label text="Gestion des questions" />
@@ -69,23 +65,35 @@
                     <Button text="Déconnexion" onAction="#logoutAdministration" />
                 </HBox>
                 <Separator />
-                <SplitPane dividerPositions="0.38" VBox.vgrow="ALWAYS">
-                    <VBox spacing="8" minWidth="220">
-                        <Label text="Questions locales" />
-                        <ListView fx:id="questionList" onMouseClicked="#selectQuestion" VBox.vgrow="ALWAYS" />
-                        <Button text="Nouvelle question" onAction="#newQuestion" />
-                        <Button text="Supprimer" onAction="#deleteQuestion" />
+                <SplitPane fx:id="questionEditor" dividerPositions="0.38" VBox.vgrow="ALWAYS">
+                    <VBox styleClass="editor-pane" spacing="8" minWidth="220">
+                        <Label text="Filtrer par thème" labelFor="${adminTheme}" />
+                        <ComboBox fx:id="adminTheme" minWidth="0" prefWidth="240" maxWidth="Infinity" />
+                        <Label fx:id="questionCount" />
+                        <ListView fx:id="questionList" accessibleText="Questions triées par thème et sujet" VBox.vgrow="ALWAYS" />
+                        <HBox spacing="6">
+                            <Button text="Nouvelle question" onAction="#newQuestion" />
+                            <Button text="Supprimer" onAction="#deleteQuestion" />
+                        </HBox>
+                        <Button text="Importer un quiz" onAction="#importQuestions" />
                     </VBox>
-                    <VBox spacing="8" padding="0 0 0 12">
-                        <Label text="Question" />
-                        <TextField fx:id="questionTitle" promptText="Énoncé de la question" />
-                        <Label text="Réponses (une par ligne)" />
-                        <TextArea fx:id="questionAnswers" promptText="Réponse 1&#10;Réponse 2&#10;Réponse 3&#10;Réponse 4" prefRowCount="6" wrapText="true" />
-                        <TextField fx:id="questionCorrectAnswer" promptText="Réponse correcte exacte" />
-                        <Button text="Enregistrer" onAction="#saveQuestion" />
-                        <Label fx:id="administrationMessage" wrapText="true" />
-                    </VBox>
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                        <VBox styleClass="editor-pane" spacing="6" minWidth="0">
+                            <Label text="Sujet" labelFor="${questionTopic}" />
+                            <ComboBox fx:id="questionTopic" minWidth="0" prefWidth="300" maxWidth="Infinity" />
+                            <Label text="Question" labelFor="${questionTitle}" />
+                            <TextField fx:id="questionTitle" promptText="Énoncé de la question" />
+                            <Label text="Réponses (une par ligne)" labelFor="${questionAnswers}" wrapText="true" />
+                            <TextArea fx:id="questionAnswers" prefRowCount="4" wrapText="true" />
+                            <Label text="Réponse correcte" labelFor="${questionCorrectAnswer}" />
+                            <TextField fx:id="questionCorrectAnswer" promptText="Texte exact" />
+                            <Label text="Explication (facultative)" labelFor="${questionExplanation}" />
+                            <TextArea fx:id="questionExplanation" prefRowCount="2" wrapText="true" />
+                            <Button text="Enregistrer" onAction="#saveQuestion" />
+                        </VBox>
+                    </ScrollPane>
                 </SplitPane>
+                <Label fx:id="administrationMessage" wrapText="true" />
             </VBox>
         </StackPane>
     </center>

@@ -3,6 +3,19 @@
     -fx-font-family: "Segoe UI", "Arial";
 }
 
+.screen {
+    -fx-padding: 16;
+}
+
+.screen-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.editor-pane {
+    -fx-padding: 8;
+}
+
 .answer-button {
     -fx-alignment: CENTER_LEFT;
 }
