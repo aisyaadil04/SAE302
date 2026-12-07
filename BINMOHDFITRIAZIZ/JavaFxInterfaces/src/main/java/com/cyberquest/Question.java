@@ -1,5 +1,6 @@
 package com.cyberquest;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -19,7 +20,7 @@ class Question {
         this.prompt = prompt;
         this.topicId = topicId;
         this.explanation = explanation;
-        this.answers = List.copyOf(answers);
+        this.answers = new ArrayList<>(answers);
     }
 
     int getId() { return id; }
@@ -27,7 +28,7 @@ class Question {
     String getPrompt() { return prompt; }
     Integer getTopicId() { return topicId; }
     String getExplanation() { return explanation; }
-    List<Reponse> getAnswers() { return answers; }
+    List<Reponse> getAnswers() { return new ArrayList<>(answers); }
 
     boolean playable() {
         // L’écran a quatre boutons au maximum et le joueur ne peut choisir qu’une réponse.
@@ -37,10 +38,12 @@ class Question {
         Set<String> seen = new HashSet<>();
         int correctCount = 0;
         for (Reponse answer : answers) {
-            if (answer.getText().isBlank() || !seen.add(answer.getText())) {
+            String contenu = answer.getContenu();
+            if (contenu.isBlank() || seen.contains(contenu)) {
                 return false;
             }
-            if (answer.isCorrect()) {
+            seen.add(contenu);
+            if (answer.isValide()) {
                 correctCount++;
             }
         }
@@ -83,33 +86,4 @@ class Question {
         return Objects.hash(id, type, prompt, topicId, explanation, answers);
     }
 
-    static class Reponse {
-        private String type;
-        private String text;
-        private boolean correct;
-
-        Reponse(String type, String text, boolean correct) {
-            this.type = type;
-            this.text = text;
-            this.correct = correct;
-        }
-
-        String getType() { return type; }
-        String getText() { return text; }
-        boolean isCorrect() { return correct; }
-
-        @Override
-        public boolean equals(Object other) {
-            if (!(other instanceof Reponse)) {
-                return false;
-            }
-            Reponse answer = (Reponse) other;
-            return correct == answer.correct && Objects.equals(type, answer.type) && Objects.equals(text, answer.text);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(type, text, correct);
-        }
-    }
 }

@@ -51,7 +51,7 @@ public class DashboardController {
     private BDD.Sujet noTopic = new BDD.Sujet(0, null, "Sans sujet");
     private BDD bdd = new BDD();
     private BDD.BanqueQuestions bank;
-    private List<Question> quiz = List.of();
+    private List<Question> quiz = new ArrayList<>();
     private Question editing;
     private int index;
     private int score;
@@ -148,7 +148,7 @@ public class DashboardController {
 
     private List<Question> questionsFor(BDD.Theme theme) {
         if (bank == null) {
-            return List.of();
+            return new ArrayList<>();
         }
         if (theme == null || theme.getId() == allThemes.getId()) {
             return bank.getQuestions();
@@ -223,7 +223,8 @@ public class DashboardController {
 
     private static String errorMessage(Throwable error) {
         if (error instanceof IllegalArgumentException) return error.getMessage();
-        if (error instanceof SQLException sql) {
+        if (error instanceof SQLException) {
+            SQLException sql = (SQLException) error;
             if (sql.getErrorCode() == 1062) return "Une question avec cet énoncé existe déjà.";
             if ("02000".equals(sql.getSQLState())) return "Cette question n’existe plus. Rechargez la banque depuis l’accueil.";
             if (sql.getErrorCode() == 1146 || sql.getErrorCode() == 1049) {
@@ -284,10 +285,10 @@ public class DashboardController {
         questionTopic.setValue(topicFor(question));
         List<String> answerTexts = new ArrayList<>();
         String correctAnswer = null;
-        for (Question.Reponse answer : question.getAnswers()) {
-            answerTexts.add(answer.getText());
-            if (answer.isCorrect() && correctAnswer == null) {
-                correctAnswer = answer.getText();
+        for (Reponse answer : question.getAnswers()) {
+            answerTexts.add(answer.getContenu());
+            if (answer.isValide() && correctAnswer == null) {
+                correctAnswer = answer.getContenu();
             }
         }
         questionAnswers.setText(String.join("\n", answerTexts));
@@ -317,11 +318,11 @@ public class DashboardController {
         int id = editing == null ? 0 : editing.getId();
         String type = editing == null ? "QCM" : editing.getType();
         String correct = questionCorrectAnswer.getText().strip();
-        List<Question.Reponse> answers = new ArrayList<>();
+        List<Reponse> answers = new ArrayList<>();
         for (String line : questionAnswers.getText().split("\r\n|\r|\n")) {
             String text = line.strip();
             if (!text.isEmpty()) {
-                answers.add(new Question.Reponse(answerType(text, type), text, text.equals(correct)));
+                answers.add(new Reponse(answerType(text, type), text, text.equals(correct)));
             }
         }
         String explanation = questionExplanation.getText().strip();
@@ -336,8 +337,8 @@ public class DashboardController {
     // Une réponse dont le texte n’a pas changé garde son type d’origine.
     private String answerType(String text, String defaultType) {
         if (editing != null) {
-            for (Question.Reponse answer : editing.getAnswers()) {
-                if (answer.getText().equals(text)) {
+            for (Reponse answer : editing.getAnswers()) {
+                if (answer.getContenu().equals(text)) {
                     return answer.getType();
                 }
             }
@@ -399,7 +400,8 @@ public class DashboardController {
     }
 
     private void showOnly(VBox view) {
-        for (VBox candidate : List.of(dashboardView, quizView, loginView, administrationView)) {
+        VBox[] vues = {dashboardView, quizView, loginView, administrationView};
+        for (VBox candidate : vues) {
             candidate.setVisible(candidate == view);
             candidate.setManaged(candidate == view);
         }
@@ -413,15 +415,16 @@ public class DashboardController {
         quizProgress.setText("QUESTION " + (index + 1) + " / " + quiz.size() + " · "
             + (topic.getTheme() == null ? "Sans thème" : topic.getTheme().getLabel()));
         quizQuestion.setText(q.getPrompt());
+        List<Reponse> reponses = q.getAnswers();
         Button[] buttons = answerButtons();
         for (int i = 0; i < buttons.length; i++) {
             Button b = buttons[i];
-            boolean available = i < q.getAnswers().size();
+            boolean available = i < reponses.size();
             b.setVisible(available);
             b.setManaged(available);
             b.setDisable(!available);
             b.getStyleClass().removeAll("answer-correct", "answer-wrong");
-            if (available) b.setText((char) ('A' + i) + "    " + q.getAnswers().get(i).getText());
+            if (available) b.setText((char) ('A' + i) + "    " + reponses.get(i).getContenu());
         }
         quizFeedback.setText("Choisissez une réponse.");
         nextButton.setVisible(false);
@@ -438,15 +441,15 @@ public class DashboardController {
         // On ne compte qu’un seul choix par question, même si on clique deux fois.
         if (answered || quiz.isEmpty() || index >= quiz.size()) return;
         Question q = quiz.get(index);
-        List<Question.Reponse> answers = q.getAnswers();
+        List<Reponse> answers = q.getAnswers();
         if (choice >= answers.size()) return;
         answered = true;
         Button[] buttons = answerButtons();
         for (Button button : buttons) button.setDisable(true);
         for (int i = 0; i < answers.size(); i++) {
-            if (answers.get(i).isCorrect()) buttons[i].getStyleClass().add("answer-correct");
+            if (answers.get(i).isValide()) buttons[i].getStyleClass().add("answer-correct");
         }
-        boolean correct = answers.get(choice).isCorrect();
+        boolean correct = answers.get(choice).isValide();
         if (correct) score++;
         else buttons[choice].getStyleClass().add("answer-wrong");
         quizFeedback.setText((correct ? "Bonne réponse !" : "Pas tout à fait.")

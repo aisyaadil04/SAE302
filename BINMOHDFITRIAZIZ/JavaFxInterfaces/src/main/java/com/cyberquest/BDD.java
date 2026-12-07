@@ -152,10 +152,10 @@ class BDD {
                 String prompt = rows.getString(3);
                 Integer topicId = rows.getObject(4, Integer.class);
                 String explanation = rows.getString(5);
-                List<Question.Reponse> answers = new ArrayList<>();
+                List<Reponse> answers = new ArrayList<>();
                 do {
                     if (rows.getObject(6) != null) {
-                        answers.add(new Question.Reponse(rows.getString(7), rows.getString(8), rows.getBoolean(9)));
+                        answers.add(new Reponse(rows.getString(7), rows.getString(8), rows.getBoolean(9)));
                     }
                     hasRow = rows.next();
                 } while (hasRow && rows.getInt(1) == id);
@@ -176,48 +176,78 @@ class BDD {
 
     BanqueQuestions save(Question question) throws SQLException, IOException {
         question.validate();
-        return transaction(c -> {
-            write(c, question, null);
-            return load(c);
-        });
+        try (Connection c = connect()) {
+            c.setAutoCommit(false);
+            try {
+                write(c, question, null);
+                BanqueQuestions banque = load(c);
+                c.commit();
+                return banque;
+            } catch (SQLException | RuntimeException e) {
+                annuler(c, e);
+                throw e;
+            }
+        }
     }
 
     BanqueQuestions delete(int id) throws SQLException, IOException {
-        // MariaDB supprime aussi les réponses liées grâce à la clé étrangère.
-        return transaction(c -> {
-            try (PreparedStatement s = c.prepareStatement("DELETE FROM question WHERE idQuestion = ?")) {
-                s.setInt(1, id);
-                requireExisting(s.executeUpdate() > 0);
+        try (Connection c = connect()) {
+            c.setAutoCommit(false);
+            try {
+                // MariaDB supprime aussi les réponses liées grâce à la clé étrangère.
+                try (PreparedStatement s = c.prepareStatement("DELETE FROM question WHERE idQuestion = ?")) {
+                    s.setInt(1, id);
+                    requireExisting(s.executeUpdate() > 0);
+                }
+                BanqueQuestions banque = load(c);
+                c.commit();
+                return banque;
+            } catch (SQLException | RuntimeException e) {
+                annuler(c, e);
+                throw e;
             }
-            return load(c);
-        });
+        }
     }
 
     ResultatImport importQuestions(List<Question> questions, String url) throws SQLException, IOException {
         for (Question question : questions) {
             question.validate();
         }
-        return transaction(c -> {
-            int added = 0;
-            Integer sourceId = null;
-            try (PreparedStatement exists = c.prepareStatement("SELECT 1 FROM question WHERE enonce = ?")) {
-                for (Question question : questions) {
-                    exists.setString(1, question.getPrompt());
-                    try (ResultSet row = exists.executeQuery()) {
-                        if (row.next()) {
-                            continue;
-                        }
-                    }
-                    // Si tout est déjà en base, on ne crée pas de source pour rien.
-                    if (sourceId == null) {
-                        sourceId = source(c, url);
-                    }
-                    write(c, question, sourceId);
-                    added++;
-                }
+        try (Connection c = connect()) {
+            // Si une insertion échoue, on annule tout l’import, pas seulement la dernière question.
+            c.setAutoCommit(false);
+            try {
+                int added = importerQuestions(c, questions, url);
+                ResultatImport resultat = new ResultatImport(load(c), added, questions.size() - added);
+                c.commit();
+                return resultat;
+            } catch (SQLException | RuntimeException e) {
+                annuler(c, e);
+                throw e;
             }
-            return new ResultatImport(load(c), added, questions.size() - added);
-        });
+        }
+    }
+
+    private int importerQuestions(Connection c, List<Question> questions, String url) throws SQLException {
+        int added = 0;
+        Integer sourceId = null;
+        try (PreparedStatement exists = c.prepareStatement("SELECT 1 FROM question WHERE enonce = ?")) {
+            for (Question question : questions) {
+                exists.setString(1, question.getPrompt());
+                try (ResultSet row = exists.executeQuery()) {
+                    if (row.next()) {
+                        continue;
+                    }
+                }
+                // Si tout est déjà en base, on ne crée pas de source pour rien.
+                if (sourceId == null) {
+                    sourceId = source(c, url);
+                }
+                write(c, question, sourceId);
+                added++;
+            }
+        }
+        return added;
     }
 
     private int source(Connection c, String url) throws SQLException {
@@ -284,16 +314,15 @@ class BDD {
         }
     }
 
-    private void insertAnswers(Connection c, int questionId, List<Question.Reponse> answers) throws SQLException {
+    private void insertAnswers(Connection c, int questionId, List<Reponse> answers) throws SQLException {
         try (PreparedStatement s = c.prepareStatement("INSERT INTO reponse (questionId, typeReponse, contenu, valide) VALUES (?, ?, ?, ?)")) {
-            for (Question.Reponse answer : answers) {
+            for (Reponse answer : answers) {
                 s.setInt(1, questionId);
                 s.setString(2, answer.getType());
-                s.setString(3, answer.getText());
-                s.setBoolean(4, answer.isCorrect());
-                s.addBatch();
+                s.setString(3, answer.getContenu());
+                s.setBoolean(4, answer.isValide());
+                s.executeUpdate();
             }
-            s.executeBatch();
         }
     }
 
@@ -303,26 +332,11 @@ class BDD {
         }
     }
 
-    private interface OperationSQL<T> {
-        T run(Connection connection) throws SQLException;
-    }
-
-    // Une opération est enregistrée en entier, ou annulée si une requête échoue.
-    private <T> T transaction(OperationSQL<T> work) throws SQLException, IOException {
-        try (Connection c = connect()) {
-            c.setAutoCommit(false);
-            try {
-                T result = work.run(c);
-                c.commit();
-                return result;
-            } catch (SQLException | RuntimeException e) {
-                try {
-                    c.rollback();
-                } catch (SQLException rollback) {
-                    e.addSuppressed(rollback);
-                }
-                throw e;
-            }
+    private void annuler(Connection c, Exception erreur) {
+        try {
+            c.rollback();
+        } catch (SQLException e) {
+            erreur.addSuppressed(e);
         }
     }
 }
